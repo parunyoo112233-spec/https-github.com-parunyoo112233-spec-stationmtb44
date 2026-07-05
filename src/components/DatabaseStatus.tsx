@@ -4,8 +4,8 @@
  */
 
 import React, { useState } from 'react';
-import { getDbStatus, SQL_SCHEMA, checkConnection } from '../lib/supabase';
-import { Database, Copy, Check, Terminal, ExternalLink, RefreshCw, HelpCircle } from 'lucide-react';
+import { getDbStatus, SQL_SCHEMA, checkConnection, updateSupabaseCredentials, resetSupabaseCredentials } from '../lib/supabase';
+import { Database, Copy, Check, Terminal, ExternalLink, RefreshCw, HelpCircle, Settings, Key } from 'lucide-react';
 
 interface DatabaseStatusProps {
   onStatusChange?: () => void;
@@ -15,7 +15,12 @@ export default function DatabaseStatus({ onStatusChange }: DatabaseStatusProps) 
   const [copied, setCopied] = useState(false);
   const [testing, setTesting] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
   const [status, setStatus] = useState(getDbStatus());
+  
+  const [dbUrl, setDbUrl] = useState(localStorage.getItem('supabase_url') || '');
+  const [dbKey, setDbKey] = useState(localStorage.getItem('supabase_anon_key') || '');
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(SQL_SCHEMA);
@@ -36,6 +41,26 @@ export default function DatabaseStatus({ onStatusChange }: DatabaseStatusProps) 
     } finally {
       setTesting(false);
     }
+  };
+
+  const handleSaveCredentials = async () => {
+    if (!dbUrl.trim() || !dbKey.trim()) {
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+      return;
+    }
+    updateSupabaseCredentials(dbUrl.trim(), dbKey.trim());
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 3000);
+    await handleTestConnection();
+  };
+
+  const handleResetCredentials = async () => {
+    resetSupabaseCredentials();
+    setDbUrl('');
+    setDbKey('');
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 3000);
+    await handleTestConnection();
   };
 
   return (
@@ -93,6 +118,64 @@ export default function DatabaseStatus({ onStatusChange }: DatabaseStatusProps) 
             <span className="text-slate-400 font-semibold uppercase tracking-wider font-mono text-[10px]">SECURITY ROLE:</span>
             <span className="px-2 py-0.5 bg-slate-900 border border-slate-800 rounded text-slate-300 font-mono text-[10px] uppercase font-bold text-emerald-400">Anonymous / Public</span>
           </div>
+        </div>
+
+        {/* Connection Credentials Configurator */}
+        <div className="pt-2 border-t border-slate-800/60">
+          <button
+            onClick={() => setShowConfig(!showConfig)}
+            className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition uppercase tracking-wide font-mono"
+          >
+            <Settings className="h-4 w-4" />
+            {showConfig ? 'HIDE CONNECTION SETTINGS' : 'CONFIGURE CUSTOM SUPABASE DATABASE'}
+          </button>
+
+          {showConfig && (
+            <div className="mt-3 p-4 bg-[#05070c] border border-slate-800 rounded-xl space-y-3">
+              <div className="space-y-1">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">SUPABASE URL</label>
+                <input
+                  type="text"
+                  value={dbUrl}
+                  onChange={(e) => setDbUrl(e.target.value)}
+                  placeholder="https://your-project-id.supabase.co"
+                  className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none transition"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">SUPABASE ANON KEY</label>
+                <input
+                  type="password"
+                  value={dbKey}
+                  onChange={(e) => setDbKey(e.target.value)}
+                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none transition"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-1.5">
+                <button
+                  onClick={handleSaveCredentials}
+                  className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl transition shadow-md shadow-emerald-600/10 uppercase tracking-wider"
+                >
+                  SAVE & CONNECT
+                </button>
+                {status.isCustom && (
+                  <button
+                    onClick={handleResetCredentials}
+                    className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 font-bold text-xs rounded-xl border border-slate-800 transition uppercase"
+                  >
+                    RESET
+                  </button>
+                )}
+              </div>
+
+              {saveSuccess && (
+                <p className="text-[10px] text-emerald-400 font-bold font-mono text-center mt-1 animate-pulse">✓ Credentials updated! Retesting connection...</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Action Accordion / Setup instructions */}

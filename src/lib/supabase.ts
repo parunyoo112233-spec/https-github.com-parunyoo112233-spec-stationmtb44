@@ -7,11 +7,27 @@ import { createClient } from '@supabase/supabase-js';
 import { User, RequisitionUnit, FuelStock, FuelTransaction, FuelType, FUEL_PRICES, FuelNotification, FUEL_DETAILS } from '../types';
 
 // Supabase client initialization
-// We use the credentials provided by the user
-const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://madzbrysvwbyuygweqtn.supabase.co';
-const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ucpGfvzuPzFB_IdY6j_HFw_0QBX69g3';
+// We use the credentials provided by the user or localStorage
+let activeUrl = localStorage.getItem('supabase_url') || (import.meta as any).env?.VITE_SUPABASE_URL || 'https://madzbrysvwbyuygweqtn.supabase.co';
+let activeKey = localStorage.getItem('supabase_anon_key') || (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ucpGfvzuPzFB_IdY6j_HFw_0QBX69g3';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export let supabase = createClient(activeUrl, activeKey);
+
+export function updateSupabaseCredentials(url: string, key: string) {
+  localStorage.setItem('supabase_url', url);
+  localStorage.setItem('supabase_anon_key', key);
+  activeUrl = url;
+  activeKey = key;
+  supabase = createClient(url, key);
+}
+
+export function resetSupabaseCredentials() {
+  localStorage.removeItem('supabase_url');
+  localStorage.removeItem('supabase_anon_key');
+  activeUrl = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://madzbrysvwbyuygweqtn.supabase.co';
+  activeKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ucpGfvzuPzFB_IdY6j_HFw_0QBX69g3';
+  supabase = createClient(activeUrl, activeKey);
+}
 
 // Status tracker for DB connection
 let isSupabaseConnected = false;
@@ -40,7 +56,8 @@ export function getDbStatus() {
   return {
     connected: isSupabaseConnected,
     errorMessage: dbErrorMessage,
-    url: supabaseUrl,
+    url: activeUrl,
+    isCustom: !!localStorage.getItem('supabase_url'),
   };
 }
 
