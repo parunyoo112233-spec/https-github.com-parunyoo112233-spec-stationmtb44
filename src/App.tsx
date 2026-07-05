@@ -15,7 +15,7 @@ import StockManagement from './components/StockManagement';
 import DatabaseStatus from './components/DatabaseStatus';
 import UserManagement from './components/UserManagement';
 import RefuelingApprovals from './components/RefuelingApprovals';
-import { Shield, LogOut, LayoutDashboard, FileSpreadsheet, PlusCircle, Users, Settings, Database, Activity, Lock, X, Key, Bell, ClipboardCheck } from 'lucide-react';
+import { Shield, LogOut, LayoutDashboard, FileSpreadsheet, PlusCircle, Users, Settings, Database, Activity, Lock, X, Key, Bell, ClipboardCheck, Building2 } from 'lucide-react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -380,104 +380,138 @@ export default function App() {
       {/* Main Container */}
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6">
         
-        {/* Navigation Sidebar */}
-        <aside className="w-full md:w-64 shrink-0 space-y-4">
-          
-          <nav className="space-y-1">
+        {/* Navigation Sidebar - Modern Icon Theme */}
+        <aside className="w-full md:w-24 shrink-0">
+          <nav className="flex md:flex-col gap-2.5 overflow-x-auto md:overflow-x-visible pb-3 md:pb-0 scrollbar-none">
+            {/* Dashboard */}
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+              className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                 activeTab === 'dashboard'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                  : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                  : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
               }`}
+              title="แผงควบคุมหลัก (Dashboard)"
             >
-              <LayoutDashboard className="h-4 w-4 shrink-0 text-emerald-500/80" />
-              แผงควบคุมหลัก (Dashboard)
+              <LayoutDashboard className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'dashboard' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+              <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">แดชบอร์ด</span>
+              {activeTab === 'dashboard' && (
+                <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+              )}
             </button>
 
+            {/* Record Transaction */}
             <button
               onClick={() => setActiveTab('transaction')}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+              className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                 activeTab === 'transaction'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                  : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                  : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
               }`}
+              title="บันทึกการเติม/เบิกจ่ายน้ำมัน"
             >
-              <PlusCircle className="h-4 w-4 shrink-0 text-emerald-500/80" />
-              บันทึกการเติม/เบิกจ่ายน้ำมัน
+              <PlusCircle className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'transaction' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+              <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">เบิก/จ่ายน้ำมัน</span>
+              {activeTab === 'transaction' && (
+                <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+              )}
             </button>
 
+            {/* Approvals (Admin/Officer only) */}
             {currentUser.role !== 'REQUISITIONER' && (
               <button
                 onClick={() => setActiveTab('approvals')}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+                className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                   activeTab === 'approvals'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                    : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                    : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
                 }`}
+                title="อนุมัติเบิกจ่ายน้ำมัน"
               >
-                <ClipboardCheck className="h-4 w-4 shrink-0 text-emerald-500/80" />
-                อนุมัติเบิกจ่ายน้ำมัน
+                <ClipboardCheck className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'approvals' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+                <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">อนุมัติเบิก</span>
                 {transactions.filter(t => (t.status || 'APPROVED') === 'PENDING').length > 0 && (
-                  <span className="ml-auto bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-full text-[9px] font-bold font-mono animate-pulse">
+                  <span className="absolute -top-1 -right-1 bg-rose-600 text-[9px] font-bold text-white px-1.5 py-0.5 rounded-full animate-pulse shadow-md">
                     {transactions.filter(t => (t.status || 'APPROVED') === 'PENDING').length}
                   </span>
+                )}
+                {activeTab === 'approvals' && (
+                  <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
                 )}
               </button>
             )}
 
+            {/* Requisition Units (Admin/Officer only) */}
             {currentUser.role !== 'REQUISITIONER' && (
               <button
                 onClick={() => setActiveTab('units')}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+                className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                   activeTab === 'units'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                    : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                    : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
                 }`}
+                title="บัญชีและหน่วยขอเบิก"
               >
-                <Users className="h-4 w-4 shrink-0 text-emerald-500/80" />
-                บัญชีและหน่วยขอเบิก
+                <Building2 className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'units' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+                <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">หน่วยเบิก</span>
+                {activeTab === 'units' && (
+                  <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+                )}
               </button>
             )}
 
+            {/* Member Management (Admin/Officer only) */}
             {currentUser.role !== 'REQUISITIONER' && (
               <button
                 onClick={() => setActiveTab('users')}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+                className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                   activeTab === 'users'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)] font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                    : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                    : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
                 }`}
+                title="จัดการข้อมูลสมาชิก"
               >
-                <Users className="h-4 w-4 shrink-0 text-emerald-500/80" />
-                จัดการข้อมูลสมาชิก
+                <Users className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'users' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+                <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">จัดการสมาชิก</span>
+                {activeTab === 'users' && (
+                  <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+                )}
               </button>
             )}
 
+            {/* Transaction Log */}
             <button
               onClick={() => setActiveTab('history')}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+              className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                  : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                  : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
               }`}
+              title="สมุดบันทึกประวัติการใช้"
             >
-              <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-500/80" />
-              สมุดบันทึกประวัติการใช้
+              <FileSpreadsheet className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'history' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+              <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">สมุดบันทึก</span>
+              {activeTab === 'history' && (
+                <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+              )}
             </button>
 
+            {/* Main Tank Stocks (Admin/Officer only) */}
             {currentUser.role !== 'REQUISITIONER' && (
               <button
                 onClick={() => setActiveTab('stock')}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold transition duration-150 rounded-lg ${
+                className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
                   activeTab === 'stock'
                     ? 'bg-emerald-500/10 text-emerald-400 border-l-2 border-emerald-400 rounded-l-none font-bold shadow-[inset_4px_0_12px_rgba(16,185,129,0.05)]'
-                    : 'text-slate-400 hover:bg-[#111625] hover:text-white'
+                    : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
                 }`}
+                title="จัดการระบบถังเก็บคลัง"
               >
-                <Settings className="h-4 w-4 shrink-0 text-emerald-500/80" />
-                จัดการระบบถังเก็บคลัง
+                <Settings className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'stock' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+                <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">จัดการถังคลัง</span>
+                {activeTab === 'stock' && (
+                  <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+                )}
               </button>
             )}
           </nav>
@@ -550,7 +584,7 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-[#0B1120] border-t border-slate-800 py-4 text-center text-xs text-slate-400 font-mono mt-auto">
         <div>
-          © {new Date().getFullYear()} กองยุทธบริการ มณฑลทหารบกที่ 44 (มทบ.44) ค่ายเขตอุดมศักดิ์ จังหวัดชุมพร
+          © {new Date().getFullYear()} มณฑลทหารบกที่ 44 (มทบ.44) ค่ายเขตอุดมศักดิ์ จังหวัดชุมพร
         </div>
         <div className="text-[10px] text-slate-500 mt-1">
           DATABASE: <span className="text-emerald-500 font-bold font-mono">STABLE</span> | API LATENCY: <span className="text-white font-bold font-mono">14ms</span>

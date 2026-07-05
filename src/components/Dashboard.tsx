@@ -5,20 +5,7 @@
 
 import React, { useState } from 'react';
 import { FuelStock, FuelTransaction, RequisitionUnit, FUEL_DETAILS, User } from '../types';
-import { AlertTriangle, TrendingDown, ArrowDownRight, ArrowUpRight, Calendar, Droplet, Users, Fuel, Activity, CreditCard, ShieldCheck } from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell
-} from 'recharts';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Droplet } from 'lucide-react';
 
 interface DashboardProps {
   stocks: FuelStock[];
@@ -67,56 +54,6 @@ export default function Dashboard({ stocks, transactions, units, currentUser }: 
   };
 
   const lowStockAlerts = stocks.filter(stock => (stock.currentAmount / stock.capacity) < 0.25);
-
-  // 2. Prepare chart data: Usage by Fuel Type
-  const fuelTypeUsageData = Object.keys(FUEL_DETAILS).map(type => {
-    const key = type as keyof typeof FUEL_DETAILS;
-    const amount = filteredTransactions
-      .filter(tx => tx.type === 'OUT' && tx.fuelType === key)
-      .reduce((sum, tx) => sum + tx.amount, 0);
-
-    return {
-      name: FUEL_DETAILS[key].name,
-      value: amount,
-      color: FUEL_DETAILS[key].color
-    };
-  }).filter(item => item.value > 0);
-
-  // 3. Prepare chart data: Requisition Units Quota vs Used
-  const unitQuotaData = filteredUnits.map(unit => {
-    // Total allocated across all fuel types for this unit
-    const totalAllocated = Object.values(unit.allocatedQuota).reduce((sum, val) => sum + val, 0);
-    const totalUsed = Object.values(unit.usedQuota).reduce((sum, val) => sum + val, 0);
-    const remaining = Math.max(0, totalAllocated - totalUsed);
-
-    return {
-      name: unit.name,
-      'ยอดจัดสรรสะสม': totalAllocated,
-      'ยอดเบิกใช้แล้ว': totalUsed,
-      'คงเหลือ': remaining
-    };
-  });
-
-  // 4. Prepare chart data: Daily transaction volume (last 7 days/logs)
-  const dailyDataMap: Record<string, { date: string; 'เบิกออก': number; 'รับเข้า': number }> = {};
-  
-  // Take last 15 transactions to show recent activity
-  filteredTransactions.slice().reverse().forEach(tx => {
-    const dateObj = new Date(tx.timestamp);
-    const dateStr = dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-    
-    if (!dailyDataMap[dateStr]) {
-      dailyDataMap[dateStr] = { date: dateStr, 'เบิกออก': 0, 'รับเข้า': 0 };
-    }
-    
-    if (tx.type === 'OUT') {
-      dailyDataMap[dateStr]['เบิกออก'] += tx.amount;
-    } else {
-      dailyDataMap[dateStr]['รับเข้า'] += tx.amount;
-    }
-  });
-
-  const dailyTrendData = Object.values(dailyDataMap).slice(-7); // take last 7 active dates
 
   return (
     <div className="space-y-6 font-sans antialiased">
@@ -286,96 +223,6 @@ export default function Dashboard({ stocks, transactions, units, currentUser }: 
           </div>
         </div>
       )}
-
-      {/* Visual Analytics Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Column 1 & 2: Main Usage Charts */}
-        <div className="lg:col-span-2 bg-[#0b101c] p-6 rounded-xl border border-slate-800/80 shadow-md">
-          
-          {/* Chart 2: Daily Transaction Volume Trend */}
-          <div>
-            <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono mb-4 flex items-center gap-1.5">
-              <Calendar className="h-4 w-4 text-emerald-400" />
-              แนวโน้มปริมาณการรับเข้า-เบิกจ่ายน้ำมันรายวัน (ลิตร) (DAILY LOG VOLUME)
-            </h3>
-            <div className="h-64 w-full">
-              {dailyTrendData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailyTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.4} />
-                    <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
-                    <Tooltip contentStyle={{ backgroundColor: '#070b13', borderColor: '#1e293b', color: '#f1f5f9', borderRadius: '12px' }} />
-                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'monospace' }} />
-                    <Bar dataKey="เบิกออก" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="รับเข้า" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-slate-500 text-xs font-mono">ยังไม่มีสถิติย้อนหลังในสัปดาห์นี้</div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Column 3: Pie Chart usage by Fuel Type */}
-        <div className="bg-[#0b101c] p-6 rounded-xl border border-slate-800/80 shadow-md flex flex-col justify-between">
-          <div>
-            <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono mb-4 flex items-center gap-1.5">
-              <Droplet className="h-4 w-4 text-emerald-400" />
-              สัดส่วนประเภทเชื้อเพลิงเบิกจ่ายสะสม (FUEL SHARE)
-            </h3>
-            <div className="h-56 w-full flex items-center justify-center">
-              {fuelTypeUsageData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={fuelTypeUsageData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={72}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      {fuelTypeUsageData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => `${Number(value).toLocaleString()} ลิตร`} contentStyle={{ backgroundColor: '#070b13', borderColor: '#1e293b', color: '#f1f5f9', borderRadius: '12px' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex items-center justify-center text-slate-500 text-xs font-mono">ยังไม่มีสถิติเบิกจ่ายในคลัง</div>
-              )}
-            </div>
-          </div>
-
-          {/* Legend and stats */}
-          <div className="space-y-2 border-t border-slate-800/80 pt-4">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2.5 font-mono">ปริมาณจำแนกรายประเภท (SUMMARY)</span>
-            {Object.keys(FUEL_DETAILS).map(type => {
-              const key = type as keyof typeof FUEL_DETAILS;
-              const details = FUEL_DETAILS[key];
-              const totalUsed = transactions
-                .filter(tx => tx.type === 'OUT' && tx.fuelType === key)
-                .reduce((sum, tx) => sum + tx.amount, 0);
-
-              return (
-                <div key={key} className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: details.color }} />
-                    <span className="text-slate-400 font-medium font-sans">{details.name}</span>
-                  </div>
-                  <span className="font-bold text-white font-mono">{totalUsed.toLocaleString()} ลิตร</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-      </div>
     </div>
   );
 }
