@@ -1,0 +1,6 @@
+{
+  "name": "ระบบจัดการคลังน้ำมัน มทบ.44",
+  "description": "ระบบบริหารจัดการคลังน้ำมัน มทบ.44 การเบิกจ่ายน้ำมัน การลงทะเบียนหน่วยเบิก และรายงานสถิติเรียลไทม์",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

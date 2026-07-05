@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk", sans-serif;
+}
+
+/* Custom Scrollbar for Tactical Density */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #070b13;
+}
+::-webkit-scrollbar-thumb {
+  background: #233549;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+/* Core Custom Theme Styles */
+body {
+  background-color: #080c14;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+}
+
+/* Tactical HUD / Card Glow */
+.hud-card {
+  background: linear-gradient(135deg, #101625 0%, #0d121f 100%);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.hud-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.4), transparent);
+}
+
+.hud-card-red::before {
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.4), transparent);
+}
+
+.hud-card-amber::before {
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.4), transparent);
+}
+
+.hud-card-blue::before {
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.4), transparent);
+}
+
+/* Pulse Glows */
+.tactical-glow-green {
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+}
+
+.tactical-glow-red {
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+}
+
+.tactical-glow-amber {
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+
+/* Military Badge Stencil and Styling */
+.military-badge {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Table styling for ultra premium tactical display */
+.tactical-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tactical-table th {
+  background-color: #0b101c;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  border-bottom: 2px solid #1e293b;
+}
+
+.tactical-table td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+}
+
+.tactical-table tr:hover td {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+/* Fuel visual gauge bar */
+.fuel-gauge-container {
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 95% 100%, 0 100%);
+}
