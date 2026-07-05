@@ -16,6 +16,7 @@ import DatabaseStatus from './components/DatabaseStatus';
 import UserManagement from './components/UserManagement';
 import RefuelingApprovals from './components/RefuelingApprovals';
 import { Shield, LogOut, LayoutDashboard, FileSpreadsheet, PlusCircle, Users, Settings, Database, Activity, Lock, X, Key, Bell, ClipboardCheck, Building2 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -248,6 +249,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#080c14] text-slate-100 flex flex-col font-sans select-none antialiased">
+      <Analytics />
       {/* Top Main Navigation Header */}
       <header className="bg-[#0b101c]/90 backdrop-blur-md text-white sticky top-0 z-40 border-b border-slate-800 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
