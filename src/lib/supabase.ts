@@ -6,26 +6,50 @@
 import { createClient } from '@supabase/supabase-js';
 import { User, RequisitionUnit, FuelStock, FuelTransaction, FuelType, FUEL_PRICES, FuelNotification, FUEL_DETAILS } from '../types';
 
+// Helper to sanitize URL and Key strings (removing angle brackets, quotes, and whitespace)
+function sanitizeValue(val: string): string {
+  let cleaned = val.trim();
+  if (cleaned.startsWith('<') && cleaned.endsWith('>')) {
+    cleaned = cleaned.substring(1, cleaned.length - 1).trim();
+  }
+  if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+    cleaned = cleaned.substring(1, cleaned.length - 1).trim();
+  }
+  return cleaned;
+}
+
+const DEFAULT_SUPABASE_URL = 'https://wkqmckbtdkfpviprjbul.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcW1ja2J0ZGtmcHZpcHJqYnVsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMDMxNjMsImV4cCI6MjA5ODY3OTE2M30.M7C52a5fTqkQoBR3RMwWZjKWipBAg0lo0RBe2wm1X_M';
+
 // Supabase client initialization
 // We use the credentials provided by the user or localStorage
-let activeUrl = localStorage.getItem('supabase_url') || (import.meta as any).env?.VITE_SUPABASE_URL || 'https://madzbrysvwbyuygweqtn.supabase.co';
-let activeKey = localStorage.getItem('supabase_anon_key') || (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ucpGfvzuPzFB_IdY6j_HFw_0QBX69g3';
+let activeUrl = sanitizeValue(localStorage.getItem('supabase_url') || (import.meta as any).env?.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL);
+let activeKey = sanitizeValue(localStorage.getItem('supabase_anon_key') || (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY);
 
 export let supabase = createClient(activeUrl, activeKey);
 
 export function updateSupabaseCredentials(url: string, key: string) {
-  localStorage.setItem('supabase_url', url);
-  localStorage.setItem('supabase_anon_key', key);
-  activeUrl = url;
-  activeKey = key;
-  supabase = createClient(url, key);
+  let cleanUrl = sanitizeValue(url);
+  // Clean URL if it has trailing /rest/v1/
+  if (cleanUrl.endsWith('/rest/v1/')) {
+    cleanUrl = cleanUrl.substring(0, cleanUrl.length - 9);
+  } else if (cleanUrl.endsWith('/rest/v1')) {
+    cleanUrl = cleanUrl.substring(0, cleanUrl.length - 8);
+  }
+  
+  const cleanKey = sanitizeValue(key);
+  localStorage.setItem('supabase_url', cleanUrl);
+  localStorage.setItem('supabase_anon_key', cleanKey);
+  activeUrl = cleanUrl;
+  activeKey = cleanKey;
+  supabase = createClient(cleanUrl, cleanKey);
 }
 
 export function resetSupabaseCredentials() {
   localStorage.removeItem('supabase_url');
   localStorage.removeItem('supabase_anon_key');
-  activeUrl = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://madzbrysvwbyuygweqtn.supabase.co';
-  activeKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ucpGfvzuPzFB_IdY6j_HFw_0QBX69g3';
+  activeUrl = sanitizeValue((import.meta as any).env?.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL);
+  activeKey = sanitizeValue((import.meta as any).env?.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY);
   supabase = createClient(activeUrl, activeKey);
 }
 
