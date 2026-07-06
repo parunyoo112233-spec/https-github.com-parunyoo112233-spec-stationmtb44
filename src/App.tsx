@@ -250,7 +250,7 @@ export default function App() {
     
     // Auto-adjust activeTab if the new role doesn't have permission to view it
     if (newRole === 'REQUISITIONER') {
-      const allowedForRequester = ['dashboard', 'transaction', 'history', 'rbac'];
+      const allowedForRequester = ['dashboard', 'transaction', 'history', 'rbac', 'db_status'];
       if (!allowedForRequester.includes(activeTab)) {
         setActiveTab('dashboard');
       }
@@ -544,6 +544,23 @@ export default function App() {
               <Shield className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'rbac' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
               <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">สิทธิ์ผู้ใช้ (RBAC)</span>
               {activeTab === 'rbac' && (
+                <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+              )}
+            </button>
+
+            {/* Database Status and Setup */}
+            <button
+              onClick={() => setActiveTab('db_status')}
+              className={`flex-1 md:flex-none flex flex-col items-center justify-center p-2.5 md:p-3 rounded-2xl border transition duration-200 min-w-[76px] md:w-full aspect-square text-center relative group cursor-pointer ${
+                activeTab === 'db_status'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                  : 'bg-slate-900/40 text-slate-400 border-slate-800/40 hover:bg-[#111625] hover:text-white hover:border-slate-700/60'
+              }`}
+              title="ตรวจสอบและตั้งค่าฐานข้อมูล Supabase"
+            >
+              <Database className={`h-5.5 w-5.5 md:h-6 md:w-6 transition duration-200 ${activeTab === 'db_status' ? 'scale-110 text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'}`} />
+              <span className="text-[10px] font-sans font-bold mt-1.5 block leading-tight truncate w-full">ฐานข้อมูล</span>
+              {activeTab === 'db_status' && (
                 <span className="absolute left-1/2 -translate-x-1/2 bottom-1 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
               )}
             </button>
