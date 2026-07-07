@@ -17,6 +17,7 @@ import UserManagement from './components/UserManagement';
 import RefuelingApprovals from './components/RefuelingApprovals';
 import RoleAccessControl from './components/RoleAccessControl';
 import { Shield, LogOut, LayoutDashboard, FileSpreadsheet, PlusCircle, Users, Settings, Database, Activity, Lock, X, Key, Bell, ClipboardCheck, Building2 } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -832,6 +833,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <SpeedInsights />
     </div>
   );
 }
